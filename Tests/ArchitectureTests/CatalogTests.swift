@@ -11,10 +11,7 @@ final class CatalogTests: XCTestCase {
 
     private struct TransportError: Error, Equatable { let code: Int }
 
-    /// Reference box so an escaping closure can count calls.
     private final class Counter { var value = 0 }
-
-    // MARK: local
 
     func testLocalDecodesProductsInArrayOrder() throws {
         let products = try LocalCatalog(data: data(twoProducts)).load()
@@ -57,7 +54,6 @@ final class CatalogTests: XCTestCase {
         XCTAssertEqual(try catalog.load(), try catalog.load())
     }
 
-    // MARK: remote
 
     func testRemoteDoesNotCallClosureAtConstruction() {
         let counter = Counter()
