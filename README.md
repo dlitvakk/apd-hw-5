@@ -1,20 +1,43 @@
-# Homework 5 — Modular Shopping Cart
+# Homework 5: Modular Shopping Cart
 
-Build the architecture behind a small macOS shopping app. The supplied package contains a SwiftUI shell and three modules: `CartDomain`, `CatalogData`, and `ShoppingApp`. Implement the published interfaces and behavior, and correct the target dependencies in `Package.swift`.
+A small macOS shopping app split into three Swift modules, built from the course starter. The public contract and grading rubric are in [TASKS_AND_GRADES.md](TASKS_AND_GRADES.md).
 
-The assignment is individual and worth **12 base points plus 4 optional bonus points**. [TASKS_AND_GRADES.md](TASKS_AND_GRADES.md) contains the complete public contract, grading categories, and exact point allocation. The starter intentionally omits two target dependencies, so it does not initially build; its example tests then fail until you implement the behavior.
+## Modules
 
-## Local workflow
+| Module | Depends on | Responsibility |
+|---|---|---|
+| `CartDomain` | none | `Product`, `Cart` (add, remove, order, quantities, subtotal, overflow), `DiscountStrategy` and `checkoutTotal` |
+| `CatalogData` | `CartDomain` | `CatalogSource`, `LocalCatalog` (JSON data) and `RemoteCatalog` (injected fetch closure) |
+| `ShoppingApp` | `CartDomain`, `CatalogData` | `Shop`: catalog loading state (`idle`, `loading`, `loaded`, `failed`) and cart actions |
+| `ShopDemo` | all three | SwiftUI demo shell (not graded) |
 
-Requires a Mac with Xcode's Swift toolchain and macOS 13 or later. From the repository root:
+All money is integer cents. Arithmetic overflow throws `CartError.overflow` instead of wrapping.
+
+## Run and test
+
+Requires a Mac with Xcode's Swift toolchain and macOS 13 or later.
 
 ```sh
-swift test
-swift run ShopDemo
+swift test            # 62 tests, no network needed
+swift run ShopDemo    # demo app
 ```
 
-The tests do not require network access. `swift test` is the verification command; CI runs it on a clean macOS runner. `swift run ShopDemo` launches the supplied app shell for exploration; UI appearance is not graded. Keep the provided public declarations and `ArchitectureTests` target, and add your own tests as appropriate. You may add private implementation types and functions.
+In Xcode, choose the `ShopDemo` scheme with the **My Mac** destination. The console line "Cannot index window tabs due to missing main bundle identifier" is a harmless macOS warning for apps run outside an app bundle.
 
-Complete `PLAN.md` and `AGENT_WORKLOG.md`. Keep selected non-sensitive agent artifacts in `artifacts/` if helpful; no minimum artifact count applies. Automatic grading checks only that the plan and worklog exist and contain at least one byte. Students remain accountable for documenting actual agent use.
+The demo loads its catalog on launch, shows the cart as a receipt, and has an optional 10% promo that goes through `checkoutTotal`. It uses the Inter font, bundled in `Sources/ShopDemo/Fonts/` under the SIL Open Font License (license file included), so no font needs to be installed.
 
-Create an individual public repository from this template. Commit your work and follow [SUBMISSION.md](SUBMISSION.md) to submit its URL and the exact commit SHA.
+## Tests
+
+Tests live in `Tests/ArchitectureTests/`:
+
+- `CartTests`: cart behavior, validation, unchanged state after errors, overflow (uses `@testable import` for one internal initializer)
+- `CatalogTests`: local and remote loading, error propagation, one fetch per load
+- `ShopTests`: state transitions, `.loading` observed from inside the source, add and remove through the shop
+- `CheckoutTests`: discount strategy bonus
+- `PublicTests`: the starter's example tests
+
+## How this was built
+
+The work was planned with [OpenSpec](https://github.com/Fission-AI/OpenSpec) and implemented with an AI coding agent (Claude Code). Each rubric category was a separate change (now in `openspec/changes/archive/`, with the resulting specs in `openspec/specs/`), with a proposal, a spec of requirements and scenarios, a design note and a task list. Tests were written first and checked to fail before the implementation. See [PLAN.md](PLAN.md) for the milestones and [AGENT_WORKLOG.md](AGENT_WORKLOG.md) for the record of agent use.
+
+Submission instructions are in [SUBMISSION.md](SUBMISSION.md).
