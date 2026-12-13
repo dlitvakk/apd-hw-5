@@ -1,32 +1,31 @@
 schema: spec-driven
 
-# Project context (optional)
-# Add only constraints that should guide OpenSpec artifacts and workflows.
-# Include constraints an agent cannot infer by reading the code.
-# Keep general project documentation and discoverable codebase facts out.
-# Example:
-#   context: |
-#     Designs and tasks must cover Windows, macOS, and Linux
-#     Write all artifacts in Spanish
+context: |
+  Swift 5.9 package (macOS 13+), graded by an automatic XCTest rubric described in TASKS_AND_GRADES.md.
+  Source of truth for requirements: TASKS_AND_GRADES.md. Do not invent unpublished requirements.
+  Constraints:
+  - All money is integer cents (Int). Overflow must be detected, never wrapped.
+  - Keep existing public declarations; do not rename or remove them. Private types/functions may be added.
+  - Targets CartDomain, CatalogData, ShoppingApp must keep exactly these direct target deps:
+    CartDomain -> none; CatalogData -> CartDomain; ShoppingApp -> CartDomain + CatalogData.
+    Keep the ArchitectureTests target and its dependencies. ShopDemo may stay.
+  - No network access in tests; data sources are injected (closures / protocols).
+  - Grading is all-or-nothing per category, so every published behavior must be covered by a scenario.
+  - Never run git commit or git push in this workspace; the user does that.
 
-# Per-artifact rules (optional)
-# Add custom rules for specific artifacts.
-# Example:
-#   rules:
-#     proposal:
-#       - Keep proposals under 500 words
-#       - Always state what is out of scope
-#     tasks:
-#       - Break tasks into chunks of max 2 hours
+rules:
+  proposal:
+    - State which rubric category and points the change targets.
+    - State what is out of scope.
+  specs:
+    - Every requirement must trace to a sentence in TASKS_AND_GRADES.md.
+    - Include failure scenarios, including "state is unchanged after the error".
+  tasks:
+    - Each task is small and verifiable with `swift build` or `swift test`.
+    - Write or extend tests before or alongside the implementation.
 
-# Per-operation guidance (optional)
-# Add advisory guidance for how apply and archive work should be conducted.
-# This is separate from artifact rules above.
-# Example:
-#   operations:
-#     apply:
-#       guidance:
-#         - Keep test summaries concise
-#     archive:
-#       guidance:
-#         - Summarize the archive outcome before finishing
+operations:
+  apply:
+    guidance:
+      - Run `swift test` after each task group and report real output.
+      - Do not commit.
